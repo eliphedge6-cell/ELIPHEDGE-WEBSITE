@@ -35,7 +35,7 @@ function ScrollToTop() {
 function NotFoundPage() {
   return (
     <div className="mx-auto max-w-[760px] px-4 py-24 text-center space-y-5">
-      <p className="font-mono text-xs font-semibold text-[#8C6E33]">404</p>
+      <p className="font-mono text-xs font-semibold text-[#C6A769]">404</p>
       <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#0E1E19]">
         Page not found
       </h1>
@@ -46,13 +46,13 @@ function NotFoundPage() {
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
         <Link
           to="/"
-          className="rounded-full bg-[#3C6E3D] px-6 py-3 text-sm font-semibold text-white hover:bg-[#2E5730]"
+          className="rounded-full bg-[#0D352E] px-6 py-3 text-sm font-semibold text-white hover:bg-[#082620]"
         >
           Back to Home
         </Link>
         <Link
           to="/portfolio"
-          className="rounded-full border border-[#3C6E3D]/25 px-6 py-3 text-sm font-semibold text-[#063D2C] hover:bg-[#F5F8F3]"
+          className="rounded-full border border-[#0D352E]/25 px-6 py-3 text-sm font-semibold text-[#0D352E] hover:bg-[#F5F8F7]"
         >
           Explore Portfolio
         </Link>
@@ -88,15 +88,12 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <ScrollToTop />
-        {/* Nature-inspired forest/moss outer frame surrounding the rounded website shell */}
-        <div className="min-h-screen bg-gradient-to-b from-[#4B6B41] via-[#5B7D4C] to-[#3B5937] p-2 sm:p-4 lg:p-6">
-          <div className="mx-auto max-w-[1360px] min-h-[calc(100vh-3rem)] flex flex-col rounded-[24px] sm:rounded-[30px] bg-white text-[#0E1E19] shadow-[0_30px_90px_-20px_rgba(4,28,16,0.55)] overflow-x-clip">
-            <Navbar />
-            <main className="flex-1">
-              <AnimatedRoutes />
-            </main>
-            <Footer />
-          </div>
+        <div className="min-h-screen flex flex-col bg-white text-[#0E1E19]">
+          <Navbar />
+          <main className="flex-1">
+            <AnimatedRoutes />
+          </main>
+          <Footer />
           <WhatsAppFloatingButton />
         </div>
       </BrowserRouter>

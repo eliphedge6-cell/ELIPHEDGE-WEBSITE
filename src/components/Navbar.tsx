@@ -33,26 +33,26 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full rounded-t-[24px] sm:rounded-t-[30px] transition-all duration-200 ${
+      className={`sticky top-0 z-40 w-full transition-all duration-200 ${
         scrolled
-          ? 'bg-white/95 backdrop-blur-md border-b border-[#063D2C]/10 shadow-[0_6px_24px_-12px_rgba(4,41,30,0.12)]'
-          : 'bg-white border-b border-[#063D2C]/6'
+          ? 'bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-[0_8px_24px_-14px_rgba(30,34,53,0.14)]'
+          : 'bg-[#FFFBF6]/90 backdrop-blur-sm border-b border-amber-100/60'
       }`}
     >
-      <div className="mx-auto flex h-16 md:h-20 max-w-[1220px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
-        {/* Zone 1: Brand Wordmark (Single line, zero subtitle clutter) */}
+      <div className="mx-auto flex h-16 md:h-20 max-w-[1200px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">
+        {/* Zone 1: Brand Wordmark */}
         <Link
           to="/"
-          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#063D2C] rounded-lg"
+          className="flex items-center gap-2.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] rounded-lg"
           aria-label="EliphEdge Home"
         >
           <BrandMark className="w-8 h-8" variant="dark" />
-          <span className="font-display text-lg font-bold tracking-tight text-[#063D2C]">
+          <span className="font-display text-lg font-bold tracking-tight text-[#1E2235]">
             {SITE_CONFIG.brandName}
           </span>
         </Link>
 
-        {/* Zone 2: Clean Single-Line Navigation Links */}
+        {/* Zone 2: Clean Single-Line Nav Links */}
         <nav className="hidden lg:flex items-center gap-7" aria-label="Primary Navigation">
           {NAV_ITEMS.map((item) => (
             <NavLink
@@ -60,8 +60,8 @@ export function Navbar() {
               to={item.to}
               end={item.to === '/'}
               className={({ isActive }) =>
-                `relative py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#063D2C] rounded ${
-                  isActive ? 'text-[#063D2C] font-semibold' : 'text-[#4B5E57] hover:text-[#063D2C]'
+                `relative py-2 text-sm font-medium whitespace-nowrap shrink-0 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316] rounded ${
+                  isActive ? 'text-[#F97316] font-semibold' : 'text-[#374151] hover:text-[#1E2235]'
                 }`
               }
             >
@@ -71,7 +71,7 @@ export function Navbar() {
                   {isActive && (
                     <motion.span
                       layoutId={shouldReduceMotion ? undefined : 'nav-active-underline'}
-                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#063D2C]"
+                      className="absolute inset-x-0 -bottom-0.5 h-[2px] rounded-full bg-[#F97316]"
                       transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     />
                   )}
@@ -81,20 +81,19 @@ export function Navbar() {
           ))}
         </nav>
 
-        {/* Zone 3: Single Primary Action + Mobile Menu Trigger */}
+        {/* Zone 3: Single Primary Action (Amber-Orange Gradient Button) */}
         <div className="flex items-center gap-3 shrink-0">
           <Link
             to="/get-started"
-            className="hidden sm:inline-flex items-center gap-2 rounded-full bg-[#063D2C] px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-all duration-200 hover:bg-[#04291E] hover:shadow-[0_8px_20px_-6px_rgba(6,61,44,0.45)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A769]"
+            className="hidden sm:inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-[#F97316] to-[#F59E0B] px-5 py-2.5 text-xs font-bold tracking-wider uppercase text-white whitespace-nowrap shrink-0 shadow-[0_8px_20px_-6px_rgba(249,115,22,0.45)] transition-all duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1E2235]"
           >
             <span>Get Started</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex lg:hidden items-center justify-center w-11 h-11 rounded-lg border border-[#063D2C]/15 text-[#063D2C] hover:bg-[#F6F8F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#063D2C]"
+            className="inline-flex lg:hidden items-center justify-center w-11 h-11 rounded-lg border border-slate-200 text-[#1E2235] hover:bg-amber-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F97316]"
             aria-expanded={mobileOpen}
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
           >
@@ -111,7 +110,7 @@ export function Navbar() {
             animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
             exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            className="lg:hidden overflow-hidden border-t border-[#063D2C]/10 bg-white"
+            className="lg:hidden overflow-hidden border-t border-slate-200 bg-white"
           >
             <nav className="flex flex-col px-4 py-4 space-y-1" aria-label="Mobile Navigation">
               {NAV_ITEMS.map((item) => (
@@ -122,8 +121,8 @@ export function Navbar() {
                   className={({ isActive }) =>
                     `flex items-center justify-between min-h-[44px] px-3 py-2.5 rounded-lg text-base font-medium transition-colors ${
                       isActive
-                        ? 'bg-[#EEF3F0] text-[#063D2C] font-semibold'
-                        : 'text-[#31443D] hover:bg-[#F6F8F7]'
+                        ? 'bg-amber-50 text-[#F97316] font-semibold'
+                        : 'text-[#374151] hover:bg-slate-50'
                     }`
                   }
                 >
@@ -132,10 +131,10 @@ export function Navbar() {
                 </NavLink>
               ))}
 
-              <div className="pt-3 mt-2 border-t border-[#063D2C]/10 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div className="pt-3 mt-2 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <Link
                   to="/get-started"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg bg-[#063D2C] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#04291E]"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-md bg-gradient-to-r from-[#F97316] to-[#F59E0B] px-4 py-2.5 text-sm font-semibold text-white"
                 >
                   <span>Get Started</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -144,9 +143,9 @@ export function Navbar() {
                   href={buildWhatsAppUrl()}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-lg border border-[#063D2C]/20 bg-[#F6F8F7] px-4 py-2.5 text-sm font-medium text-[#063D2C] hover:bg-[#EEF3F0]"
+                  className="inline-flex items-center justify-center gap-2 min-h-[44px] rounded-md border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-[#1E2235]"
                 >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                  <MessageCircle className="w-4 h-4 text-[#F97316]" aria-hidden="true" />
                   <span>WhatsApp Us</span>
                 </a>
               </div>

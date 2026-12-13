@@ -4,9 +4,9 @@ interface BrandMarkProps {
 }
 
 export function BrandMark({ className = 'w-8 h-8', variant = 'dark' }: BrandMarkProps) {
-  const bgFill = variant === 'dark' ? '#063D2C' : '#FFFFFF';
-  const strokeMain = variant === 'dark' ? '#FFFFFF' : '#063D2C';
-  const accentFill = '#C6A769';
+  const bgFill = variant === 'dark' ? '#F97316' : '#FFFFFF';
+  const strokeMain = variant === 'dark' ? '#FFFFFF' : '#1E2235';
+  const accentFill = variant === 'dark' ? '#FDE68A' : '#F97316';
 
   return (
     <svg

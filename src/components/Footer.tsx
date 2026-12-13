@@ -8,8 +8,8 @@ export function Footer() {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="bg-[#021C14] text-white border-t border-white/10 rounded-b-[24px] sm:rounded-b-[30px]">
-      <div className="mx-auto max-w-[1220px] px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
+    <footer className="bg-[#1B1C36] text-white border-t border-white/10">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-14 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-5">
@@ -19,7 +19,7 @@ export function Footer() {
                 {SITE_CONFIG.brandName}
               </span>
             </Link>
-            <p className="text-sm leading-relaxed text-[#B6C7C1] max-w-sm">
+            <p className="text-sm leading-relaxed text-[#B9BCD2] max-w-sm">
               A digital solutions and professional services practice led by{' '}
               <span className="text-white font-medium">{SITE_CONFIG.founderName}</span>, uniting
               website development, visual branding, accounting solutions, and professional training.
@@ -29,7 +29,7 @@ export function Footer() {
                 href={buildWhatsAppUrl()}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 rounded-full bg-[#C6A769] px-5 py-2.5 text-sm font-semibold text-[#04291E] transition-colors hover:bg-[#D5B97E]"
+                className="inline-flex items-center gap-2 rounded-md bg-gradient-to-r from-[#F97316] to-[#F59E0B] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:brightness-105"
               >
                 <MessageCircle className="w-4 h-4" aria-hidden="true" />
                 <span>Chat on WhatsApp</span>
@@ -39,8 +39,8 @@ export function Footer() {
 
           {/* Quick Links */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="text-sm font-semibold tracking-wide text-[#C6A769]">Navigation</h3>
-            <ul className="space-y-2.5 text-sm text-[#B6C7C1]">
+            <h3 className="text-sm font-semibold tracking-wide text-[#FBBF24]">Navigation</h3>
+            <ul className="space-y-2.5 text-sm text-[#B9BCD2]">
               <li>
                 <Link to="/" className="hover:text-white transition-colors">
                   Home
@@ -76,8 +76,8 @@ export function Footer() {
 
           {/* Core Services */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-sm font-semibold tracking-wide text-[#C6A769]">Core Services</h3>
-            <ul className="space-y-2.5 text-sm text-[#B6C7C1]">
+            <h3 className="text-sm font-semibold tracking-wide text-[#FBBF24]">Core Services</h3>
+            <ul className="space-y-2.5 text-sm text-[#B9BCD2]">
               {SERVICES_DATA.map((service) => (
                 <li key={service.slug}>
                   <Link
@@ -93,14 +93,14 @@ export function Footer() {
 
           {/* Direct Contact */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="text-sm font-semibold tracking-wide text-[#C6A769]">Direct Contact</h3>
-            <ul className="space-y-3 text-sm text-[#B6C7C1]">
+            <h3 className="text-sm font-semibold tracking-wide text-[#FBBF24]">Direct Contact</h3>
+            <ul className="space-y-3 text-sm text-[#B9BCD2]">
               <li>
                 <a
                   href={SITE_CONFIG.contact.phoneHref}
                   className="inline-flex items-center gap-2.5 hover:text-white transition-colors"
                 >
-                  <Phone className="w-4 h-4 text-[#C6A769] shrink-0" aria-hidden="true" />
+                  <Phone className="w-4 h-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
                   <span className="tabular-nums">{SITE_CONFIG.contact.phoneDisplay}</span>
                 </a>
               </li>
@@ -111,7 +111,7 @@ export function Footer() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2.5 hover:text-white transition-colors"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#C6A769] shrink-0" aria-hidden="true" />
+                  <MessageCircle className="w-4 h-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
                   <span className="tabular-nums">{SITE_CONFIG.contact.whatsappInternational}</span>
                 </a>
               </li>
@@ -120,7 +120,7 @@ export function Footer() {
                   href={`mailto:${SITE_CONFIG.contact.email}`}
                   className="inline-flex items-center gap-2.5 hover:text-white transition-colors break-all"
                 >
-                  <Mail className="w-4 h-4 text-[#C6A769] shrink-0" aria-hidden="true" />
+                  <Mail className="w-4 h-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
                   <span>{SITE_CONFIG.contact.email}</span>
                 </a>
               </li>
@@ -129,7 +129,7 @@ export function Footer() {
             <div className="pt-2">
               <Link
                 to="/get-started"
-                className="inline-flex items-center gap-1.5 text-sm font-medium text-white hover:text-[#C6A769] transition-colors"
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-white hover:text-[#FBBF24] transition-colors"
               >
                 <span>Start a Project Inquiry</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-7 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8CA39B]">
+        <div className="mt-12 pt-7 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#8E92AE]">
           <p>
             © {currentYear} {SITE_CONFIG.brandName}. Founded by {SITE_CONFIG.founderName}. All rights reserved.
           </p>
