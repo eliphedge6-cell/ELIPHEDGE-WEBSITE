@@ -1,5 +1,6 @@
-import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'motion/react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowRight,
   Award,
@@ -7,8 +8,8 @@ import {
   Compass,
   MessageCircle,
   Quote,
-  ShieldCheck,
-  Users,
+  Search,
+  Sparkles,
 } from 'lucide-react';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { buildWhatsAppUrl, SITE_CONFIG } from '../data/siteConfig';
@@ -22,14 +23,15 @@ import {
   Reveal,
   ServiceIcon,
 } from '../components/MotionPrimitives';
-import { FounderPortraitCard } from '../components/FounderPortraitCard';
 import { SafeImage } from '../components/SafeImage';
+import { BrandMark } from '../components/BrandMark';
 import { ContactCtaBanner } from '../components/ContactCtaBanner';
 
 const EASE_OUT_EXPO: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
 export function HomePage() {
   const shouldReduceMotion = useReducedMotion();
+  const navigate = useNavigate();
 
   useDocumentMeta({
     title: 'EliphEdge | Digital Solutions, Web Development & Brand Design',
@@ -37,117 +39,395 @@ export function HomePage() {
       'EliphEdge, founded by Adeyinka Elijah, combines website development, graphic design, accounting solutions, and professional training to help businesses grow.',
   });
 
-  const featuredProjects = PORTFOLIO_PROJECTS.filter((p) => p.featured).slice(0, 6);
+  // Floating Hero Quick-Finder Bar state
+  const [selectedServiceSlug, setSelectedServiceSlug] = useState(SERVICES_DATA[0].slug);
+  const [quickQuery, setQuickQuery] = useState('');
+
+  const handleQuickFinderSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const serviceObj = SERVICES_DATA.find((s) => s.slug === selectedServiceSlug);
+    if (quickQuery.trim()) {
+      navigate(
+        `/get-started?service=${encodeURIComponent(
+          serviceObj?.title || ''
+        )}&note=${encodeURIComponent(quickQuery.trim())}`
+      );
+    } else {
+      navigate(`/services/${selectedServiceSlug}`);
+    }
+  };
+
+  // Portfolio 3-card showcase pagination inside the soft sage section
+  const showcaseProjects = useMemo(() => PORTFOLIO_PROJECTS.slice(0, 9), []);
+  const pageCount = Math.ceil(showcaseProjects.length / 3);
+  const [portfolioPage, setPortfolioPage] = useState(0);
+  const visibleProjects = showcaseProjects.slice(portfolioPage * 3, portfolioPage * 3 + 3);
 
   return (
     <PageTransition>
-      {/* A. HERO SECTION — Veridian Asymmetric Two-Column Split */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-[#F7FAF8] via-white to-white pt-8 pb-14 sm:pt-12 sm:pb-16 lg:pt-14 lg:pb-20">
-        {/* Subtle Geometric Background Accent */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 right-0 h-[520px] w-[520px] -translate-y-1/4 translate-x-1/4 rounded-full bg-[#E8F1EC]/70 blur-3xl"
-        />
+      {/* 1. ATMOSPHERIC EMERALD HERO BANNER + OVERLAPPING FLOATING SEARCH/ACTION BAR */}
+      <section className="relative bg-white pb-12 sm:pb-16">
+        <div className="relative overflow-hidden bg-gradient-to-br from-[#04291E] via-[#13452E] to-[#3B6D3D] min-h-[480px] lg:min-h-[540px] flex items-center">
+          {/* Warm Sunlit Glow & Botanical Horizon Curves (matching reference atmosphere) */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-24 left-1/3 h-[420px] w-[420px] rounded-full bg-[#C6A769]/25 blur-3xl"
+          />
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 1440 320"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute bottom-0 inset-x-0 w-full h-36 sm:h-48 opacity-35"
+          >
+            <path
+              d="M0,256 C240,180 480,290 780,210 C1060,135 1260,185 1440,140 L1440,320 L0,320 Z"
+              fill="#021C14"
+            />
+            <path
+              d="M0,285 C320,230 620,300 960,240 C1190,200 1330,225 1440,200 L1440,320 L0,320 Z"
+              fill="#04291E"
+            />
+          </svg>
 
-        <div className="relative mx-auto max-w-[1220px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
-            {/* Left Column: Headline, Description, CTAs */}
-            <div className="lg:col-span-6 space-y-6">
-              <motion.div
-                initial={shouldReduceMotion ? undefined : { opacity: 0, y: 12 }}
-                animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
-                className="flex items-center gap-3 text-xs sm:text-sm font-medium tracking-wide text-[#063D2C]"
-              >
-                <span className="h-[1.5px] w-7 bg-[#C6A769]" aria-hidden="true" />
-                <span>Digital Solutions &amp; Professional Services</span>
-              </motion.div>
+          {/* Left-to-Right Measured Contrast Scrim */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#021C14]/88 via-[#04291E]/65 to-[#04291E]/20"
+          />
 
-              <motion.h1
-                initial={shouldReduceMotion ? undefined : { opacity: 0, y: 16 }}
-                animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.06, ease: EASE_OUT_EXPO }}
-                className="font-display text-[2.25rem] sm:text-[3rem] lg:text-[3.5rem] font-extrabold leading-[1.08] tracking-tight text-[#0E1E19]"
-              >
-                Transforming Ideas Into{' '}
-                <span className="text-[#084C38]">Digital Excellence.</span>
-              </motion.h1>
+          <div className="relative z-10 mx-auto w-full max-w-[1220px] px-4 sm:px-6 lg:px-8 pt-12 pb-20 lg:pt-14 lg:pb-24">
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+              {/* Hero Left Copy */}
+              <div className="lg:col-span-7 space-y-5 text-white">
+                <motion.div
+                  initial={shouldReduceMotion ? undefined : { opacity: 0, y: 12 }}
+                  animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, ease: EASE_OUT_EXPO }}
+                  className="flex items-center gap-3 text-xs sm:text-sm font-medium tracking-wide text-[#E7DFC8]"
+                >
+                  <span className="h-[1.5px] w-7 bg-[#C6A769]" aria-hidden="true" />
+                  <span>Digital Solutions · Design · Accounting · Education</span>
+                </motion.div>
 
-              <motion.p
-                initial={shouldReduceMotion ? undefined : { opacity: 0, y: 16 }}
-                animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.12, ease: EASE_OUT_EXPO }}
-                className="text-base sm:text-lg leading-relaxed text-[#465952] max-w-xl"
-              >
-                At EliphEdge, we combine technology, creativity, business intelligence, and
-                education to help individuals and businesses build, grow, and achieve more.
-              </motion.p>
+                <motion.h1
+                  initial={shouldReduceMotion ? undefined : { opacity: 0, y: 16 }}
+                  animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  transition={{ duration: 0.48, delay: 0.06, ease: EASE_OUT_EXPO }}
+                  className="font-display text-[2.25rem] sm:text-[3rem] lg:text-[3.6rem] font-extrabold leading-[1.08] tracking-tight text-white"
+                >
+                  Transforming Ideas Into{' '}
+                  <span className="text-[#E5C98B]">Digital Excellence.</span>
+                </motion.h1>
 
-              {/* Two Prominent CTA Buttons + Direct WhatsApp */}
-              <motion.div
-                initial={shouldReduceMotion ? undefined : { opacity: 0, y: 16 }}
-                animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
-                transition={{ duration: 0.48, delay: 0.18, ease: EASE_OUT_EXPO }}
-                className="flex flex-wrap items-center gap-3.5 pt-1"
-              >
-                <MagneticWrap>
+                <motion.p
+                  initial={shouldReduceMotion ? undefined : { opacity: 0, y: 16 }}
+                  animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  transition={{ duration: 0.48, delay: 0.12, ease: EASE_OUT_EXPO }}
+                  className="text-base sm:text-lg leading-relaxed text-[#DDE9E3] max-w-xl"
+                >
+                  At EliphEdge, we combine technology, creativity, business intelligence, and
+                  education to help individuals and businesses build, grow, and achieve more.
+                </motion.p>
+
+                <motion.div
+                  initial={shouldReduceMotion ? undefined : { opacity: 0, y: 16 }}
+                  animate={shouldReduceMotion ? undefined : { opacity: 1, y: 0 }}
+                  transition={{ duration: 0.48, delay: 0.18, ease: EASE_OUT_EXPO }}
+                  className="flex flex-wrap items-center gap-3.5 pt-2"
+                >
+                  <MagneticWrap>
+                    <Link
+                      to="/portfolio"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/80 bg-white/10 backdrop-blur-sm px-6 py-3 text-sm font-semibold text-white transition-all duration-200 hover:bg-white hover:text-[#04291E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A769] whitespace-nowrap"
+                    >
+                      <span>Explore My Work</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  </MagneticWrap>
+
                   <Link
-                    to="/portfolio"
-                    className="inline-flex items-center gap-2.5 rounded-full bg-[#063D2C] px-7 py-3.5 text-sm font-semibold text-white shadow-[0_12px_28px_-8px_rgba(6,61,44,0.45)] transition-all duration-200 hover:bg-[#04291E] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C6A769] whitespace-nowrap"
+                    to="/get-started"
+                    className="inline-flex items-center gap-2 rounded-full bg-[#C6A769] px-6 py-3 text-sm font-semibold text-[#04291E] transition-colors hover:bg-[#D7BA7F] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white whitespace-nowrap"
                   >
-                    <span>Explore My Work</span>
-                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    <span>Let&apos;s Work Together</span>
                   </Link>
-                </MagneticWrap>
+                </motion.div>
+              </div>
 
-                <Link
-                  to="/get-started"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#063D2C]/25 bg-white px-7 py-3.5 text-sm font-semibold text-[#063D2C] transition-colors hover:border-[#063D2C] hover:bg-[#F6F8F7] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#063D2C] whitespace-nowrap"
-                >
-                  <span>Let&apos;s Work Together</span>
-                </Link>
-              </motion.div>
-
-              {/* Founder Identity & WhatsApp Quick Strip (clean, unboxed) */}
+              {/* Hero Right: Official Founder Photograph (Elijah Adeyinka) */}
               <motion.div
-                initial={shouldReduceMotion ? undefined : { opacity: 0 }}
-                animate={shouldReduceMotion ? undefined : { opacity: 1 }}
-                transition={{ duration: 0.45, delay: 0.25 }}
-                className="pt-4 border-t border-[#063D2C]/10 flex flex-wrap items-center justify-between gap-4 text-xs sm:text-sm text-[#4B5E57]"
+                initial={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.96, y: 16 }}
+                animate={shouldReduceMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.12, ease: EASE_OUT_EXPO }}
+                className="lg:col-span-5 flex justify-center lg:justify-end"
               >
-                <div className="flex items-center gap-2">
-                  <span className="font-semibold text-[#0E1E19]">{SITE_CONFIG.founderName}</span>
-                  <span aria-hidden="true">·</span>
-                  <span>Web, Design, Accounting &amp; Education</span>
+                <div className="relative w-full max-w-[360px] rounded-3xl bg-white/95 backdrop-blur-md p-2.5 shadow-[0_24px_60px_-14px_rgba(2,28,20,0.65)] border border-white/40">
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-b from-white via-[#FAFBFB] to-[#EDF3EE] pt-4 px-4">
+                    <SafeImage
+                      src={SITE_CONFIG.founderPhoto}
+                      alt="Adeyinka Elijah — Founder of EliphEdge"
+                      loading="eager"
+                      className="w-full max-h-[330px] object-contain object-bottom mx-auto"
+                    />
+                  </div>
+                  <div className="px-3 pt-3 pb-1.5 flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-display text-sm font-bold text-[#0E1E19]">
+                        {SITE_CONFIG.founderName}
+                      </p>
+                      <p className="text-xs text-[#4B5E57]">Founder · EliphEdge</p>
+                    </div>
+                    <a
+                      href={buildWhatsAppUrl()}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#EEF3F0] px-3 py-1.5 text-xs font-semibold text-[#063D2C] hover:bg-[#DDE9E2] transition-colors whitespace-nowrap"
+                    >
+                      <MessageCircle className="w-3.5 h-3.5" aria-hidden="true" />
+                      <span>WhatsApp</span>
+                    </a>
+                  </div>
                 </div>
-                <a
-                  href={buildWhatsAppUrl()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 font-semibold text-[#063D2C] hover:text-[#8C6E33] transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Direct WhatsApp</span>
-                </a>
               </motion.div>
             </div>
-
-            {/* Right Column: Official Founder Photograph (Elijah Adeyinka) */}
-            <motion.div
-              initial={shouldReduceMotion ? undefined : { opacity: 0, scale: 0.97, y: 16 }}
-              animate={shouldReduceMotion ? undefined : { opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.58, delay: 0.1, ease: EASE_OUT_EXPO }}
-              className="lg:col-span-6 flex justify-center lg:justify-end"
-            >
-              <div className="w-full max-w-[520px]">
-                <FounderPortraitCard variant="hero" />
-              </div>
-            </motion.div>
           </div>
+        </div>
 
-          {/* C. CONFIGURABLE STATISTICS STRIP — Full-width row below Hero */}
-          <Reveal delay={0.12} className="mt-12 lg:mt-16">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 rounded-2xl bg-[#F6F8F7] border border-[#063D2C]/10 p-6 sm:p-8">
+        {/* SIGNATURE OVERLAPPING ROUNDED FLOATING QUICK-FINDER BAR */}
+        <div className="relative z-20 mx-auto max-w-[940px] px-4 sm:px-6 -mt-10 sm:-mt-11">
+          <div className="rounded-2xl sm:rounded-full bg-[#B5CA9E]/75 backdrop-blur-md p-2.5 sm:p-3 shadow-[0_20px_48px_-14px_rgba(4,41,30,0.3)] border border-white/50">
+            <form
+              onSubmit={handleQuickFinderSubmit}
+              className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-0 rounded-xl sm:rounded-full bg-white px-4 py-2 sm:py-1.5"
+            >
+              {/* Segment 1: Service Category */}
+              <div className="flex-1 sm:pr-4 sm:border-r sm:border-[#063D2C]/12">
+                <label htmlFor="hero-service-select" className="sr-only">
+                  Choose a service
+                </label>
+                <select
+                  id="hero-service-select"
+                  value={selectedServiceSlug}
+                  onChange={(e) => setSelectedServiceSlug(e.target.value)}
+                  className="w-full bg-transparent py-2 text-xs sm:text-sm font-medium text-[#0E1E19] focus:outline-none cursor-pointer"
+                >
+                  {SERVICES_DATA.map((service) => (
+                    <option key={service.slug} value={service.slug}>
+                      {service.title}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Segment 2: Project Goal / Keyword */}
+              <div className="flex-[1.2] flex items-center gap-2 sm:px-4">
+                <Search className="w-4 h-4 text-[#5A6D66] shrink-0" aria-hidden="true" />
+                <label htmlFor="hero-goal-input" className="sr-only">
+                  Describe what you want to build
+                </label>
+                <input
+                  id="hero-goal-input"
+                  type="text"
+                  value={quickQuery}
+                  onChange={(e) => setQuickQuery(e.target.value)}
+                  placeholder="Describe your project or goal..."
+                  className="w-full bg-transparent py-2 text-xs sm:text-sm text-[#0E1E19] placeholder:text-[#7A8C85] focus:outline-none"
+                />
+              </div>
+
+              {/* Action Button */}
+              <button
+                type="submit"
+                className="inline-flex items-center justify-center gap-2 rounded-xl sm:rounded-full bg-[#3C6E3D] px-6 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#2E5730] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#063D2C] whitespace-nowrap shrink-0"
+              >
+                <span>{quickQuery.trim() ? 'Start Inquiry' : 'Explore Service'}</span>
+                <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      {/* 2. WELCOME / FOUNDER SPLIT SECTION — Framed Photo with Circular Seal Badge */}
+      <section className="py-14 lg:py-20 bg-[#FAFBF7]">
+        <div className="mx-auto max-w-[1140px] px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+            {/* Left Column: Tilted Framed Photo + Top-Left Circular Seal + Bottom-Right Accent */}
+            <Reveal className="lg:col-span-5 flex justify-center">
+              <div className="relative w-full max-w-[390px] pt-6 pl-4 pr-3 pb-4">
+                {/* Top-Left Overlapping Circular Seal Badge (matching reference format) */}
+                <div
+                  aria-hidden="true"
+                  className="absolute top-0 left-0 z-20 flex flex-col items-center justify-center w-20 h-20 rounded-full bg-[#3C6E3D] text-white border-4 border-white shadow-[0_12px_28px_-8px_rgba(4,41,30,0.45)]"
+                >
+                  <BrandMark className="w-6 h-6 mb-0.5" variant="light" />
+                  <span className="font-display text-[10px] font-bold tracking-wide">
+                    EliphEdge
+                  </span>
+                </div>
+
+                {/* Framed White-Bordered Portrait Card */}
+                <div className="relative rounded-2xl bg-white p-3 shadow-[0_22px_50px_-18px_rgba(4,41,30,0.22)] border border-[#063D2C]/10 -rotate-1 hover:rotate-0 transition-transform duration-300">
+                  <div className="overflow-hidden rounded-xl bg-gradient-to-b from-[#FAFBFB] to-[#E9F1E4] pt-4 px-4">
+                    <SafeImage
+                      src={SITE_CONFIG.founderPhoto}
+                      alt="Adeyinka Elijah — Founder of EliphEdge"
+                      className="w-full max-h-[340px] object-contain object-bottom mx-auto"
+                    />
+                  </div>
+                </div>
+
+                {/* Bottom-Right Overlapping Circular Accent Emblem */}
+                <div
+                  aria-hidden="true"
+                  className="absolute bottom-0 right-0 z-20 flex items-center justify-center w-14 h-14 rounded-full bg-[#C6A769] text-[#04291E] border-4 border-white shadow-md"
+                >
+                  <Sparkles className="w-5 h-5" />
+                </div>
+              </div>
+            </Reveal>
+
+            {/* Right Column: Narrative & Two Clean Actions */}
+            <Reveal delay={0.08} className="lg:col-span-7 space-y-5">
+              <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#3C6E3D]">
+                <span className="h-[1.5px] w-6 bg-[#C6A769]" aria-hidden="true" />
+                <span>Welcome to EliphEdge</span>
+              </div>
+
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1E19] leading-tight">
+                Meet {SITE_CONFIG.founderName} — Your Digital &amp; Business Growth Partner.
+              </h2>
+
+              <p className="text-sm sm:text-base leading-relaxed text-[#465952]">
+                EliphEdge combines software and website engineering, graphics design and visual
+                branding, structured accounting solutions, and practical education into one cohesive
+                practice. Whether launching a brand, modernizing digital workflows, or training a
+                team, every engagement is built for clarity and lasting quality.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-5 pt-2">
+                <Link
+                  to="/about"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#3C6E3D] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#2E5730] whitespace-nowrap"
+                >
+                  <Compass className="w-4 h-4" aria-hidden="true" />
+                  <span>About EliphEdge</span>
+                </Link>
+
+                <Link
+                  to="/services"
+                  className="text-sm font-semibold text-[#063D2C] hover:text-[#3C6E3D] transition-colors whitespace-nowrap"
+                >
+                  Explore All Services →
+                </Link>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. SOFT SAGE-GREEN 3-CARD PORTFOLIO CAROUSEL SECTION (Matching Reference Bottom Band) */}
+      <section className="py-16 lg:py-20 bg-[#E7F0DF] border-y border-[#3C6E3D]/10">
+        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="text-center max-w-2xl mx-auto space-y-2.5 mb-10">
+            <h2 className="font-display text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-[#0E1E19]">
+              Featured Portfolio Works
+            </h2>
+            <p className="text-sm sm:text-base text-[#465952]">
+              Real brand campaigns, 3D outdoor concepts, and digital design packages crafted for
+              clients across industries.
+            </p>
+          </Reveal>
+
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={portfolioPage}
+              initial={shouldReduceMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
+              animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
+              transition={{ duration: 0.28, ease: EASE_OUT_EXPO }}
+              className="grid grid-cols-1 md:grid-cols-3 gap-6"
+            >
+              {visibleProjects.map((project) => (
+                <article
+                  key={project.slug}
+                  className="flex flex-col justify-between rounded-2xl bg-white p-3.5 shadow-[0_12px_30px_-14px_rgba(4,41,30,0.16)] border border-[#3C6E3D]/10 transition-transform duration-200 hover:-translate-y-1"
+                >
+                  <div className="space-y-3.5">
+                    <Link
+                      to={`/portfolio/${project.slug}`}
+                      className="block aspect-[4/3] w-full overflow-hidden rounded-xl bg-[#F2F5F3]"
+                    >
+                      <SafeImage
+                        src={project.mainImage}
+                        alt={project.title}
+                        className="h-full w-full object-cover transition-transform duration-500 hover:scale-105"
+                      />
+                    </Link>
+
+                    <div className="px-1.5 space-y-1.5">
+                      <p className="text-xs font-medium text-[#3C6E3D]">
+                        {project.category} · {project.client}
+                      </p>
+                      <h3 className="font-display text-base font-bold text-[#0E1E19] line-clamp-1">
+                        {project.title}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-[#4B5E57] leading-relaxed line-clamp-2">
+                        {project.summary}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="pt-4 px-1.5 pb-1">
+                    <Link
+                      to={`/portfolio/${project.slug}`}
+                      className="inline-flex items-center justify-center w-full rounded-full bg-[#3C6E3D] px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition-colors hover:bg-[#2E5730]"
+                    >
+                      View Project
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Interactive Pagination Dots (matching reference carousel dots) */}
+          <div className="mt-8 flex flex-col items-center gap-4">
+            <div className="flex items-center gap-2" role="tablist" aria-label="Portfolio showcase pages">
+              {Array.from({ length: pageCount }).map((_, idx) => {
+                const active = portfolioPage === idx;
+                return (
+                  <button
+                    key={idx}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`Show portfolio page ${idx + 1}`}
+                    onClick={() => setPortfolioPage(idx)}
+                    className={`h-2.5 rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#063D2C] ${
+                      active ? 'w-7 bg-[#3C6E3D]' : 'w-2.5 bg-[#3C6E3D]/30 hover:bg-[#3C6E3D]/55'
+                    }`}
+                  />
+                );
+              })}
+            </div>
+
+            <Link
+              to="/portfolio"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#063D2C] hover:text-[#3C6E3D] transition-colors"
+            >
+              <span>Browse all {PORTFOLIO_PROJECTS.length} portfolio projects</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. CONFIGURABLE STATISTICS STRIP */}
+      <section className="py-12 bg-white border-b border-[#063D2C]/8">
+        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6 rounded-2xl bg-[#F6F8F7] border border-[#063D2C]/10 p-6 sm:p-8">
               {SITE_CONFIG.stats.map((stat) => (
                 <div key={stat.id} className="space-y-1">
                   <div className="font-display text-2xl sm:text-3xl font-bold text-[#063D2C] tabular-nums">
@@ -166,231 +446,59 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* D. SERVICES OVERVIEW — Veridian Asymmetric Left Header + Right 2x3 Grid */}
-      <section className="py-16 lg:py-24 bg-white border-t border-[#063D2C]/8">
-        <div className="mx-auto max-w-[1220px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-            {/* Left Intro Column */}
-            <Reveal className="lg:col-span-4 lg:sticky lg:top-28 space-y-5">
-              <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#063D2C]">
-                <span className="h-[1.5px] w-6 bg-[#C6A769]" aria-hidden="true" />
-                <span>Our Services</span>
-              </div>
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1E19] leading-tight">
-                Strategic solutions for every stage
-              </h2>
-              <p className="text-sm sm:text-base leading-relaxed text-[#4B5E57]">
-                From custom website engineering and brand storytelling to accounting clarity and
-                practical training, EliphEdge delivers integrated support built around your goals.
-              </p>
-              <div className="pt-2">
-                <Link
-                  to="/services"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#063D2C] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#04291E] whitespace-nowrap"
-                >
-                  <span>View All Services</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-              </div>
-            </Reveal>
-
-            {/* Right 6-Service Grid */}
-            <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {SERVICES_DATA.map((service, idx) => (
-                <Reveal key={service.slug} delay={idx * 0.05}>
-                  <Link
-                    to={`/services/${service.slug}`}
-                    className="group flex flex-col justify-between h-full rounded-2xl border border-[#063D2C]/10 bg-[#FAFBFB] p-6 transition-all duration-200 hover:-translate-y-1 hover:bg-white hover:border-[#063D2C]/25 hover:shadow-[0_16px_36px_-18px_rgba(4,41,30,0.2)]"
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-center justify-between">
-                        <div
-                          className={`inline-flex items-center justify-center w-11 h-11 rounded-xl ${service.accentBg} ${service.accentText} transition-transform duration-200 group-hover:scale-105`}
-                        >
-                          <ServiceIcon iconKey={service.iconKey} className="w-5 h-5" />
-                        </div>
-                        <span className="font-mono text-xs text-[#6B7E77] tabular-nums">
-                          {service.number}
-                        </span>
-                      </div>
-
-                      <h3 className="font-display text-base font-bold text-[#0E1E19] group-hover:text-[#063D2C] transition-colors">
-                        {service.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-[#4B5E57]">
-                        {service.summary}
-                      </p>
-                    </div>
-
-                    <div className="mt-6 flex items-center justify-end">
-                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#063D2C] group-hover:translate-x-1 transition-transform">
-                        <span>Explore</span>
-                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                      </span>
-                    </div>
-                  </Link>
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* E. ABOUT & FOUNDER INTRODUCTION SPLIT — Veridian Pattern */}
-      <section className="py-16 lg:py-24 bg-[#F6F8F7] border-y border-[#063D2C]/8">
-        <div className="mx-auto max-w-[1220px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-            {/* Left Architectural Visual with Floating Metric Card */}
-            <Reveal className="lg:col-span-5">
-              <FounderPortraitCard
-                variant="about"
-                badgeNumber="6 Pillars"
-                badgeLabel="Integrated web, design, accounting & training solutions"
-              />
-            </Reveal>
-
-            {/* Right Narrative + 3 Capability Highlights */}
-            <Reveal delay={0.08} className="lg:col-span-7 space-y-6">
-              <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#063D2C]">
-                <span className="h-[1.5px] w-6 bg-[#C6A769]" aria-hidden="true" />
-                <span>About EliphEdge &amp; Founder</span>
-              </div>
-
-              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1E19] leading-tight">
-                More than service providers. Your digital growth partners.
-              </h2>
-
-              <p className="text-base leading-relaxed text-[#465952]">
-                Founded by <strong className="font-semibold text-[#0E1E19]">{SITE_CONFIG.founderName}</strong>,
-                EliphEdge bridges technology, graphic design, accounting solutions, and
-                professional education. Instead of fragmented vendors, clients gain one strategic
-                partner focused on measurable quality and long-term capability.
-              </p>
-
-              {/* 3 Horizontal Highlights matching Veridian Reference */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-4 border-t border-[#063D2C]/10">
-                <div className="flex items-start gap-3">
-                  <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#E4EFEA] text-[#063D2C] shrink-0">
-                    <Compass className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#0E1E19]">Strategic Clarity</p>
-                    <p className="text-xs text-[#5A6D66]">Tech, design &amp; finance aligned</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#F3ECDD] text-[#7A5E28] shrink-0">
-                    <Users className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#0E1E19]">Client-Focused</p>
-                    <p className="text-xs text-[#5A6D66]">Your goals lead every build</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3">
-                  <div className="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-[#E4EFEA] text-[#063D2C] shrink-0">
-                    <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-bold text-[#0E1E19]">Reliable Craft</p>
-                    <p className="text-xs text-[#5A6D66]">Built for lasting impact</p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <Link
-                  to="/about"
-                  className="inline-flex items-center gap-2 rounded-full bg-[#063D2C] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#04291E]"
-                >
-                  <span>Read Founder Profile</span>
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                </Link>
-                <a
-                  href={buildWhatsAppUrl(
-                    'Hello Adeyinka Elijah, I read about EliphEdge and would like to connect regarding a project.'
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 text-sm font-semibold text-[#063D2C] hover:text-[#8C6E33] transition-colors"
-                >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Connect on WhatsApp</span>
-                </a>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* F. FEATURED PORTFOLIO — Real Selected Works */}
-      <section className="py-16 lg:py-24 bg-white">
-        <div className="mx-auto max-w-[1220px] px-4 sm:px-6 lg:px-8">
+      {/* 5. CORE SERVICES GRID */}
+      <section className="py-16 lg:py-20 bg-white">
+        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
             <Reveal className="space-y-3 max-w-xl">
-              <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#063D2C]">
+              <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#3C6E3D]">
                 <span className="h-[1.5px] w-6 bg-[#C6A769]" aria-hidden="true" />
-                <span>Featured Portfolio</span>
+                <span>Core Capabilities</span>
               </div>
               <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1E19]">
-                Real brands. Real creative craft.
+                Strategic solutions for every stage
               </h2>
-              <p className="text-sm sm:text-base text-[#4B5E57]">
-                Selected works from the EliphEdge archive spanning brand campaigns, outdoor 3D
-                billboards, fintech direction, and commercial visual identity.
-              </p>
             </Reveal>
 
             <Reveal delay={0.08}>
               <Link
-                to="/portfolio"
-                className="inline-flex items-center gap-2 text-sm font-semibold text-[#063D2C] hover:text-[#8C6E33] transition-colors whitespace-nowrap"
+                to="/services"
+                className="inline-flex items-center gap-2 rounded-full bg-[#3C6E3D] px-6 py-2.5 text-sm font-semibold text-white hover:bg-[#2E5730] transition-colors whitespace-nowrap"
               >
-                <span>View all {PORTFOLIO_PROJECTS.length} projects</span>
+                <span>View All Services</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
-            {featuredProjects.map((project, idx) => (
-              <Reveal key={project.slug} delay={idx * 0.05}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {SERVICES_DATA.map((service, idx) => (
+              <Reveal key={service.slug} delay={idx * 0.04}>
                 <Link
-                  to={`/portfolio/${project.slug}`}
-                  className="group flex flex-col h-full rounded-2xl border border-[#063D2C]/10 bg-white overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_18px_40px_-18px_rgba(4,41,30,0.22)]"
+                  to={`/services/${service.slug}`}
+                  className="group flex flex-col justify-between h-full rounded-2xl border border-[#063D2C]/10 bg-[#FAFBF7] p-6 transition-all duration-200 hover:-translate-y-1 hover:bg-white hover:border-[#3C6E3D]/30 hover:shadow-[0_16px_36px_-18px_rgba(4,41,30,0.2)]"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#F2F5F3]">
-                    <SafeImage
-                      src={project.mainImage}
-                      alt={project.title}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="flex flex-col flex-1 justify-between p-6 space-y-4">
-                    <div className="space-y-2">
-                      {/* Zero-pill clean unboxed metadata */}
-                      <div className="flex items-center gap-2 text-xs text-[#5A6D66]">
-                        <span className="font-medium text-[#063D2C]">{project.category}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{project.client}</span>
+                  <div className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <div
+                        className={`inline-flex items-center justify-center w-11 h-11 rounded-xl ${service.accentBg} ${service.accentText}`}
+                      >
+                        <ServiceIcon iconKey={service.iconKey} className="w-5 h-5" />
                       </div>
-                      <h3 className="font-display text-lg font-bold text-[#0E1E19] group-hover:text-[#063D2C] transition-colors">
-                        {project.title}
-                      </h3>
-                      <p className="text-sm text-[#4B5E57] leading-relaxed line-clamp-2">
-                        {project.summary}
-                      </p>
+                      <span className="font-mono text-xs text-[#6B7E77] tabular-nums">
+                        {service.number}
+                      </span>
                     </div>
-
-                    <div className="pt-2 flex items-center gap-1.5 text-xs font-semibold text-[#063D2C]">
-                      <span>View project</span>
-                      <ArrowRight
-                        className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1"
-                        aria-hidden="true"
-                      />
-                    </div>
+                    <h3 className="font-display text-base font-bold text-[#0E1E19] group-hover:text-[#3C6E3D] transition-colors">
+                      {service.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-[#4B5E57]">{service.summary}</p>
+                  </div>
+                  <div className="mt-5 flex items-center justify-end text-xs font-semibold text-[#3C6E3D]">
+                    <span className="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                      <span>Explore</span>
+                      <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                    </span>
                   </div>
                 </Link>
               </Reveal>
@@ -399,30 +507,30 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* G. WHY CHOOSE ELIPHEDGE */}
-      <section className="py-16 lg:py-20 bg-[#F6F8F7] border-t border-[#063D2C]/8">
-        <div className="mx-auto max-w-[1220px] px-4 sm:px-6 lg:px-8">
-          <Reveal className="max-w-2xl space-y-3 mb-10">
-            <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#063D2C]">
+      {/* 6. WHY CHOOSE ELIPHEDGE */}
+      <section className="py-14 lg:py-18 bg-[#FAFBF7] border-t border-[#063D2C]/8">
+        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="max-w-2xl space-y-2.5 mb-8">
+            <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#3C6E3D]">
               <span className="h-[1.5px] w-6 bg-[#C6A769]" aria-hidden="true" />
               <span>Why Choose EliphEdge</span>
             </div>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-[#0E1E19]">
+            <h2 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-[#0E1E19]">
               Built on expertise, creativity, and accountability.
             </h2>
           </Reveal>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {ABOUT_DATA.whyChoose.map((item, idx) => (
-              <Reveal key={item.number} delay={idx * 0.05}>
-                <div className="h-full rounded-2xl bg-white border border-[#063D2C]/10 p-6 space-y-3">
+              <Reveal key={item.number} delay={idx * 0.04}>
+                <div className="h-full rounded-2xl bg-white border border-[#063D2C]/10 p-6 space-y-2.5">
                   <div className="flex items-center justify-between">
                     <span className="font-mono text-xs font-semibold text-[#8C6E33] tabular-nums">
                       {item.number}
                     </span>
-                    <CheckCircle2 className="w-4 h-4 text-[#063D2C]" aria-hidden="true" />
+                    <CheckCircle2 className="w-4 h-4 text-[#3C6E3D]" aria-hidden="true" />
                   </div>
-                  <h3 className="font-display text-lg font-bold text-[#0E1E19]">{item.title}</h3>
+                  <h3 className="font-display text-base font-bold text-[#0E1E19]">{item.title}</h3>
                   <p className="text-sm text-[#4B5E57] leading-relaxed">{item.description}</p>
                 </div>
               </Reveal>
@@ -431,30 +539,28 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* H. TESTIMONIALS — Authentic & Configurable (No Fabricated Quotes) */}
+      {/* 7. CLIENT TESTIMONIALS */}
       <section className="py-16 lg:py-20 bg-white border-t border-[#063D2C]/8">
-        <div className="mx-auto max-w-[1220px] px-4 sm:px-6 lg:px-8">
-          <Reveal className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
-            <div className="space-y-3 max-w-xl">
-              <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#063D2C]">
-                <span className="h-[1.5px] w-6 bg-[#C6A769]" aria-hidden="true" />
-                <span>Client Testimonials</span>
-              </div>
-              <h2 className="font-display text-3xl font-bold tracking-tight text-[#0E1E19]">
-                Verified client perspectives
-              </h2>
+        <div className="mx-auto max-w-[1160px] px-4 sm:px-6 lg:px-8">
+          <Reveal className="space-y-3 max-w-xl mb-10">
+            <div className="flex items-center gap-3 text-xs font-medium tracking-wider text-[#3C6E3D]">
+              <span className="h-[1.5px] w-6 bg-[#C6A769]" aria-hidden="true" />
+              <span>Client Testimonials</span>
             </div>
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#0E1E19]">
+              What clients say about working with EliphEdge
+            </h2>
           </Reveal>
 
           {SITE_CONFIG.testimonials.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {SITE_CONFIG.testimonials.map((t, idx) => (
                 <Reveal key={t.id} delay={idx * 0.05}>
-                  <article className="flex flex-col justify-between h-full rounded-2xl border border-[#063D2C]/10 bg-[#FAFBFB] p-7 space-y-5 transition-all duration-200 hover:bg-white hover:shadow-[0_16px_36px_-18px_rgba(4,41,30,0.16)]">
+                  <article className="flex flex-col justify-between h-full rounded-2xl border border-[#063D2C]/10 bg-[#FAFBF7] p-7 space-y-5 transition-all duration-200 hover:bg-white hover:shadow-[0_16px_36px_-18px_rgba(4,41,30,0.16)]">
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
                         <Quote className="w-5 h-5 text-[#C6A769]" aria-hidden="true" />
-                        <span className="text-xs font-medium text-[#063D2C]">
+                        <span className="text-xs font-medium text-[#3C6E3D]">
                           {t.serviceUsed}
                         </span>
                       </div>
@@ -475,43 +581,18 @@ export function HomePage() {
               ))}
             </div>
           ) : (
-            <Reveal>
-              <div className="rounded-2xl border border-[#063D2C]/12 bg-[#FAFBFB] p-8 sm:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="space-y-2 max-w-2xl">
-                  <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#8C6E33]">
-                    <Award className="w-4 h-4" aria-hidden="true" />
-                    <span>Authentic Client Feedback Policy</span>
-                  </div>
-                  <h3 className="font-display text-xl font-bold text-[#0E1E19]">
-                    Ready for verified client testimonials
-                  </h3>
-                  <p className="text-sm text-[#4B5E57] leading-relaxed">
-                    EliphEdge never publishes invented quotes. Real client reviews can be added in{' '}
-                    <code className="font-mono text-xs bg-[#EEF3F0] px-1.5 py-0.5 rounded text-[#063D2C]">
-                      src/data/siteConfig.ts
-                    </code>{' '}
-                    and will display here automatically. Worked with Adeyinka Elijah recently? Share
-                    your review directly.
-                  </p>
-                </div>
-                <a
-                  href={buildWhatsAppUrl(
-                    'Hello EliphEdge, I would like to share a client testimonial for our recent project.'
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full border border-[#063D2C]/25 bg-white px-6 py-3 text-sm font-semibold text-[#063D2C] hover:bg-[#EEF3F0] transition-colors whitespace-nowrap shrink-0"
-                >
-                  <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                  <span>Submit Client Review</span>
-                </a>
-              </div>
-            </Reveal>
+            <div className="rounded-2xl border border-[#063D2C]/12 bg-[#FAFBF7] p-8 flex items-center gap-4">
+              <Award className="w-5 h-5 text-[#8C6E33]" aria-hidden="true" />
+              <p className="text-sm text-[#4B5E57]">
+                Client testimonials can be configured inside{' '}
+                <code className="font-mono text-xs">src/data/siteConfig.ts</code>.
+              </p>
+            </div>
           )}
         </div>
       </section>
 
-      {/* I. FINAL CONTACT CTA BANNER */}
+      {/* 8. FINAL CONTACT CTA BANNER */}
       <ContactCtaBanner />
     </PageTransition>
   );

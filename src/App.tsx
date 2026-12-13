@@ -46,13 +46,13 @@ function NotFoundPage() {
       <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
         <Link
           to="/"
-          className="rounded-full bg-[#063D2C] px-6 py-3 text-sm font-semibold text-white hover:bg-[#04291E]"
+          className="rounded-full bg-[#3C6E3D] px-6 py-3 text-sm font-semibold text-white hover:bg-[#2E5730]"
         >
           Back to Home
         </Link>
         <Link
           to="/portfolio"
-          className="rounded-full border border-[#063D2C]/25 px-6 py-3 text-sm font-semibold text-[#063D2C] hover:bg-[#F6F8F7]"
+          className="rounded-full border border-[#3C6E3D]/25 px-6 py-3 text-sm font-semibold text-[#063D2C] hover:bg-[#F5F8F3]"
         >
           Explore Portfolio
         </Link>
@@ -88,12 +88,15 @@ export default function App() {
     <MotionConfig reducedMotion="user">
       <BrowserRouter>
         <ScrollToTop />
-        <div className="min-h-screen flex flex-col bg-white text-[#0E1E19]">
-          <Navbar />
-          <main className="flex-1">
-            <AnimatedRoutes />
-          </main>
-          <Footer />
+        {/* Nature-inspired forest/moss outer frame surrounding the rounded website shell */}
+        <div className="min-h-screen bg-gradient-to-b from-[#4B6B41] via-[#5B7D4C] to-[#3B5937] p-2 sm:p-4 lg:p-6">
+          <div className="mx-auto max-w-[1360px] min-h-[calc(100vh-3rem)] flex flex-col rounded-[24px] sm:rounded-[30px] bg-white text-[#0E1E19] shadow-[0_30px_90px_-20px_rgba(4,28,16,0.55)] overflow-x-clip">
+            <Navbar />
+            <main className="flex-1">
+              <AnimatedRoutes />
+            </main>
+            <Footer />
+          </div>
           <WhatsAppFloatingButton />
         </div>
       </BrowserRouter>

@@ -33,10 +33,10 @@ export function Navbar() {
 
   return (
     <header
-      className={`sticky top-0 z-40 w-full transition-all duration-200 ${
+      className={`sticky top-0 z-40 w-full rounded-t-[24px] sm:rounded-t-[30px] transition-all duration-200 ${
         scrolled
           ? 'bg-white/95 backdrop-blur-md border-b border-[#063D2C]/10 shadow-[0_6px_24px_-12px_rgba(4,41,30,0.12)]'
-          : 'bg-white/85 backdrop-blur-sm border-b border-transparent'
+          : 'bg-white border-b border-[#063D2C]/6'
       }`}
     >
       <div className="mx-auto flex h-16 md:h-20 max-w-[1220px] items-center justify-between gap-8 px-4 sm:px-6 lg:px-8">

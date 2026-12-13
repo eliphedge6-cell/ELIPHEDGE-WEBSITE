@@ -24,9 +24,10 @@ export function GetStartedPage() {
 
   const [searchParams] = useSearchParams();
   const initialService = searchParams.get('service') || SERVICES_DATA[0].title;
+  const initialNote = searchParams.get('note') || '';
 
   const [selectedServices, setSelectedServices] = useState<string[]>([initialService]);
-  const [projectDescription, setProjectDescription] = useState('');
+  const [projectDescription, setProjectDescription] = useState(initialNote);
   const [budgetRange, setBudgetRange] = useState(BUDGET_RANGES[0]);
   const [preferredMethod, setPreferredMethod] = useState(COMM_METHODS[0]);
   const [fullName, setFullName] = useState('');
